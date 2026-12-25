@@ -188,9 +188,7 @@ export function SettingsDialog({
               <span className="dialog__dirty" role="status" aria-live="polite">
                 有未保存的改动，关掉这一页就会丢掉
               </span>
-            ) : (
-              <span className="dialog__hint">构建出的 APK 会按项目名（或别名）复制到这个目录下</span>
-            )}
+            ) : null}
           </label>
 
           <div className="dialog__field">
@@ -213,8 +211,8 @@ export function SettingsDialog({
             </div>
           </div>
 
-          <div className="dialog__field">
-            <span className="dialog__label">界面</span>
+          <div className="dialog__field dialog__field--switch">
+            <span className="dialog__label">显示变体构建进度条</span>
             <div className="dialog__row">
               <button
                 type="button"
@@ -229,15 +227,11 @@ export function SettingsDialog({
               >
                 <span className="switch__thumb" aria-hidden="true" />
               </button>
-              <span className="dialog__hint">
-                队列里正在构建的变体显示进度条，按该变体历史成功构建的耗时中位数预估 ——
-                不是 Gradle 的真实进度
-              </span>
             </div>
           </div>
 
-          <div className="dialog__field">
-            <span className="dialog__label">产物归档</span>
+          <div className="dialog__field dialog__field--switch">
+            <span className="dialog__label">新增 APK 覆盖原有包体</span>
             <div className="dialog__row">
               <button
                 type="button"
@@ -252,9 +246,6 @@ export function SettingsDialog({
               >
                 <span className="switch__thumb" aria-hidden="true" />
               </button>
-              <span className="dialog__hint">
-                {'新增 APK 覆盖原有包体：每次构建后清空该项目的输出目录，只留本次产出的包（含文件夹与其他文件）'}
-              </span>
             </div>
           </div>
 

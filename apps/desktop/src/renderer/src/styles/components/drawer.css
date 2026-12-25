@@ -172,14 +172,14 @@
   outline-offset: -2px;
 }
 
-/* 别名字段：跟在项目路径下面 */
+/* 别名字段：抽屉标题已给出项目名与路径，卡片里直接从别名开始 */
 .project-detail__alias {
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 0;
   font-size: 12px;
   color: var(--muted-foreground);
 }

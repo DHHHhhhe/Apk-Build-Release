@@ -209,21 +209,6 @@
   white-space: nowrap;
 }
 
-.project-detail__title {
-  overflow-wrap: anywhere;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.project-detail__path {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--muted-foreground);
-  word-break: break-all;
-}
-
 .project-detail__facts {
   display: flex;
   flex-wrap: wrap;
@@ -247,26 +232,10 @@
   font-size: 14px;
 }
 
-.project-detail__section {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-
 .project-detail__empty {
   margin: 0;
   font-size: 12px;
   color: var(--muted-foreground);
-}
-
-/* 构建中提示：说明本队列项用的是入队快照，现在改选不影响它 */
-.project-detail__building {
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--info) 10%, transparent);
-  color: var(--info);
-  font-size: 12px;
 }
 
 /* 变体快捷选择：全选 / 清空 / 按 buildType */
@@ -358,8 +327,7 @@
 }
 
 .project-detail__notes,
-.project-detail__fallback,
-.project-detail__building {
+.project-detail__fallback {
   overflow-wrap: anywhere;
 }
 
@@ -384,10 +352,17 @@
 
 /* 归档预览：告诉用户这个包最后会落到哪个目录（按别名优先） */
 .project-detail__archive {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin: 6px 0 0;
   font-size: 12px;
   color: var(--muted-foreground);
   word-break: break-all;
+}
+
+.project-detail__archive svg {
+  flex: 0 0 auto;
 }
 
 /* 别名保存后的轻反馈：它是确认而不是状态，所以只闪一下 */

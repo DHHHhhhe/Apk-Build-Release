@@ -118,15 +118,9 @@ describe('projectStatusBadge', () => {
     })
   })
 
-  it('单变体项目只给一个有信息量的徽章', () => {
-    expect(projectStatusBadge({ variantCount: 1, selectedCount: 1, inQueue: false })).toEqual({
-      label: '已选',
-      tone: 'success'
-    })
-    expect(projectStatusBadge({ variantCount: 1, selectedCount: 0, inQueue: false })).toEqual({
-      label: '未选',
-      tone: 'muted'
-    })
+  it('单变体项目不在侧栏重复勾选状态', () => {
+    expect(projectStatusBadge({ variantCount: 1, selectedCount: 1, inQueue: false })).toBeNull()
+    expect(projectStatusBadge({ variantCount: 1, selectedCount: 0, inQueue: false })).toBeNull()
   })
 
   it('多变体项目给比例', () => {

@@ -125,8 +125,6 @@ export function ChangelogDialog({
         </header>
 
         <div className="dialog__body">
-          <p className="dialog__hint">共 {entries.length} 个版本，最新的在最前。</p>
-
           {/* 滚动区收在 52vh：窗口最小能缩到 680px 高，再高一点标题栏和翻页条就会被挤出去 */}
           <div ref={listRef} className="changelog__scroll">
             {visible.map((entry) => {
@@ -195,4 +193,3 @@ export function ChangelogDialog({
     </Dialog>
   )
 }
-

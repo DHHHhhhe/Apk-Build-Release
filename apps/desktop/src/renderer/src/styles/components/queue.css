@@ -153,12 +153,6 @@
   cursor: default;
 }
 
-.queue-menu__hint {
-  margin: 4px 8px 2px;
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
-
 /* 两个破坏性动作已收进菜单，头部只留筛选、并发与动作组 */
 .queue-panel__select {
   height: 32px;

@@ -591,7 +591,7 @@ export default function App(): React.JSX.Element {
         {/* 拖拽是全窗口生效的：已经有项目时也要给反馈，否则用户以为这里不支持拖拽 */}
         {drag.dragging ? (
           <div className="drop-hint" role="status" aria-live="polite">
-            <span className="drop-hint__title">松开就把这个文件夹加进来</span>
+            <span className="drop-hint__title">松开以添加项目</span>
             {drag.fileCount > 1 ? (
               <span className="drop-hint__note">一次只能加一个：会添加其中第一个</span>
             ) : null}
@@ -719,7 +719,6 @@ export default function App(): React.JSX.Element {
               result={env.result}
               loading={env.loading}
               error={env.error}
-              projectPath={selectedProject.path}
               onRefresh={env.refresh}
             />
             <BuildPanel

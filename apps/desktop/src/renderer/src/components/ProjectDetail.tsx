@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
-import { RefreshCw, TerminalSquare } from 'lucide-react'
+import { Folder, RefreshCw, TerminalSquare } from 'lucide-react'
 import {
   filterVariantsForPackaging,
   isPackagingFallback,
@@ -20,7 +20,7 @@ function sourceBadge(project: Project): { className: string; label: string } {
     return { className: 'badge badge--success', label: 'Gradle 解析' }
   }
   if (project.limitations.length > 0) {
-    return { className: 'badge badge--warning', label: '静态解析（可能缺项）' }
+    return { className: 'badge badge--warning', label: '静态解析' }
   }
   return { className: 'badge badge--muted', label: '静态解析' }
 }
@@ -114,8 +114,6 @@ export function ProjectDetail({
       <div className="card-core card-core--pad project-detail">
         <header className="project-detail__head">
           <div>
-            <h3 className="project-detail__title">{project.name}</h3>
-            <p className="project-detail__path tabular">{project.path}</p>
             <label className="project-detail__alias">
               <span>别名</span>
               <input
@@ -123,7 +121,7 @@ export function ProjectDetail({
                 className="tabular"
                 value={aliasDraft}
                 maxLength={64}
-                placeholder="留空则用项目名"
+                placeholder={project.name}
                 title="产物归档到统一输出目录时，用它做文件夹名"
                 onChange={(event) => {
                   setAliasDraft(event.target.value)
@@ -143,7 +141,8 @@ export function ProjectDetail({
             </label>
             {archivePath ? (
               <p className="project-detail__archive tabular" title={archivePath}>
-                产物会归档到 {archivePath}
+                <Folder size={12} aria-hidden="true" />
+                {archivePath}
               </p>
             ) : null}
           </div>
@@ -153,6 +152,7 @@ export function ProjectDetail({
            * 看着就不齐。包成一组后要么整组在第一行，要么整组换下去，三个元素始终同一行。
            */}
           <div className="project-detail__actions">
+            {building ? <Badge variant="info">构建中</Badge> : null}
             <span className={badge.className}>{badge.label}</span>
             <Button
               variant="outline"
@@ -174,7 +174,7 @@ export function ProjectDetail({
               disabled={busy}
             >
               <TerminalSquare size={16} aria-hidden="true" />
-              {busyKind === 'gradle' ? 'Gradle 解析中…' : '用 Gradle 解析（较慢）'}
+              {busyKind === 'gradle' ? '解析中…' : 'Gradle 解析'}
             </Button>
           </div>
         </header>
@@ -184,28 +184,10 @@ export function ProjectDetail({
             <dt>应用模块</dt>
             <dd className="tabular">{project.appModule ?? '未识别'}</dd>
           </div>
-          <div>
-            <dt>已选变体</dt>
-            <dd className="tabular" title="含不在当前列表里的历史勾选（例如被规则挡下的旧选择）">
-              {selected.size}
-            </dd>
-          </div>
         </dl>
 
-        {building ? (
-          <p className="project-detail__building" role="status" aria-live="polite">
-            这个项目正在构建中
-            {occupied.size > 0 ? `，队列里的变体：${Array.from(occupied).join('、')}` : ''}
-            。新勾选的变体会追加到队列，不影响已经在跑的那一项。
-          </p>
-        ) : null}
-
-        <h4 className="project-detail__section">选择要构建的变体</h4>
         {project.variants.length === 0 ? (
-          <p className="project-detail__empty">
-            没解析出变体。先用「刷新变体」读配置文件；如果项目是用变量动态生成 flavor 的，点「用 Gradle
-            解析（较慢）」让它按真实配置算一遍。
-          </p>
+          <p className="project-detail__empty">未解析出变体</p>
         ) : (
           <>
             {/* 回退必须说出来：不然用户以为列表里的是发布变体，包打出来才知道是 debug */}
@@ -298,14 +280,6 @@ export function ProjectDetail({
                       {!isReleaseBuildType(variant.buildType) ? (
                         <Badge variant="warning" title="非 release 变体通常用调试密钥签名，不能上架">
                           不能上架
-                        </Badge>
-                      ) : null}
-                      {/* 列表里只有 release 时不必逐行重复，说明放在列表上方一次 */}
-                      {mixedBuildTypes && variant.buildType === 'release' ? (
-                        <Badge variant="muted"
-                          title="release 变体通常没有配签名，工具只标注签名状态、不代签"
-                        >
-                          通常未签名
                         </Badge>
                       ) : null}
                     </span>

@@ -21,7 +21,7 @@ function EnvRow({ item }: { item: EnvProbeItem }): React.JSX.Element {
       </div>
       {item.value ? <p className="env-card__value tabular">{item.value}</p> : null}
       {item.detail ? <p className="env-card__detail">{item.detail}</p> : null}
-      {item.source ? <p className="env-card__source">来源：{item.source}</p> : null}
+      {item.source ? <p className="env-card__source">{item.source}</p> : null}
     </li>
   )
 }
@@ -34,14 +34,11 @@ export function EnvCard({
   result,
   loading,
   error,
-  projectPath,
   onRefresh
 }: {
   result: EnvProbeResult | null
   loading: boolean
   error: string | null
-  /** 当前探测的是哪个项目，让用户知道这张卡在看谁 */
-  projectPath: string | null
   onRefresh: () => void
 }): React.JSX.Element {
   const hasBlocking = result?.items.some((item) => item.state === 'error') ?? false
@@ -74,19 +71,16 @@ export function EnvCard({
           <span className={hasBlocking ? 'badge badge--destructive' : 'badge badge--success'}>
             {hasBlocking ? '有缺失项' : '可用'}
           </span>
-          {projectPath ? (
-            <span className="env-card__scope tabular" title={projectPath}>
-              按 {projectPath} 探测
-            </span>
-          ) : null}
           <Button
             variant="ghost"
+            size="icon"
             className="env-card__refresh"
+            aria-label={loading ? '正在探测构建环境' : '重新探测构建环境'}
+            title="重新探测"
             onClick={onRefresh}
             disabled={loading}
           >
-            <RefreshCw size={16} aria-hidden="true" />
-            {loading ? '探测中' : '重新探测'}
+            <RefreshCw size={15} aria-hidden="true" className={loading ? 'spin' : undefined} />
           </Button>
         </header>
 

@@ -107,8 +107,8 @@ export type StatusBadgeTone = 'info' | 'success' | 'muted'
 /**
  * 左侧项目卡的状态徽章。
  *
- * 单变体项目以前恒定显示「1 个变体」+「已选 1」两个徽章 —— 前者永远等于 1、
- * 后者与勾选状态同义，两个加起来信息量为零。现在只给一个有信息量的。
+ * 只给有信息量的：队列中、多变体的已选比例。单变体项目的勾选状态在主列里
+ * 由复选框直接表达，侧栏再挂一枚「已选 / 未选」只是重复；没有可说的就返回 null。
  */
 export function projectStatusBadge(input: {
   /** 参与打包的变体数 */
@@ -116,7 +116,7 @@ export function projectStatusBadge(input: {
   selectedCount: number
   /** 这个项目有没跑完的队列项 */
   inQueue: boolean
-}): { label: string; tone: StatusBadgeTone } {
+}): { label: string; tone: StatusBadgeTone } | null {
   if (input.inQueue) {
     return { label: '队列中', tone: 'info' }
   }
@@ -128,5 +128,5 @@ export function projectStatusBadge(input: {
       tone: selected > 0 ? 'success' : 'muted'
     }
   }
-  return selected > 0 ? { label: '已选', tone: 'success' } : { label: '未选', tone: 'muted' }
+  return null
 }

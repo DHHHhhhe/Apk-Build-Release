@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
-import { ChevronDown, ChevronRight, TerminalSquare } from 'lucide-react'
+import { CheckCheck, ChevronDown, ChevronRight, Folder, TerminalSquare, TriangleAlert } from 'lucide-react'
 import {
   filterVariantsForPackaging,
   isPackagingFallback,
@@ -159,6 +159,36 @@ export function BuildPicker({
     onSetVariants(project.id, [...hidden, ...picked])
   }
 
+  /**
+   * 归档目录：文件夹图标 + 名字本身就是说明。
+   * 别名没改过时归档名就等于项目名，再挂一枚同名徽章只是重复；重名冲突例外，必须露出来。
+   */
+  const renderArchive = (
+    project: Project,
+    folderName: string,
+    folderClash: boolean
+  ): React.JSX.Element | null => {
+    if (!folderClash && folderName === project.name) {
+      return null
+    }
+    return (
+      <Badge
+        variant={folderClash ? 'warning' : 'muted'}
+        className="build-picker__archive"
+        title={
+          folderClash
+            ? `有多个项目都用「${folderName}」这个归档名，产物会混在同一个目录里`
+            : outputRoot
+              ? `产物会归档到 ${outputRoot}\\${folderName}`
+              : `产物会归档到「${folderName}」文件夹`
+        }
+      >
+        <Folder size={12} aria-hidden="true" />
+        {folderClash ? `${folderName} · 重名` : folderName}
+      </Badge>
+    )
+  }
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     /*
      * 只保留 Ctrl/Cmd+A 全选。
@@ -173,7 +203,7 @@ export function BuildPicker({
   }
 
   if (projects.length === 0) {
-    return <p className="build-picker__empty">还没有项目。先在上面添加一个 Android 项目。</p>
+    return <p className="build-picker__empty">还没有项目</p>
   }
 
   return (
@@ -190,9 +220,10 @@ export function BuildPicker({
         <Button
           variant="ghost"
           disabled={visibleCount === 0}
+          title="全选所有还能入队的变体"
           onClick={selectAll}
         >
-          全选全部项目（{visibleCount} 个变体）
+          全选
         </Button>
         <Button variant="ghost" disabled={selectedCount === 0} onClick={clearAll}>
           清空
@@ -213,6 +244,8 @@ export function BuildPicker({
           const fallback = isPackagingFallback(project.variants)
           const badgeVisibility = variantBadgeVisibility(visible, { forceBuildType: fallback })
           const flavorGroups = groupByFlavor(visible)
+          // 已经按渠道分组的，组名就是渠道名，行里不再重复同一枚 flavor 徽章
+          const groupedByFlavor = flavorGroups.length > 1
           const folderName = folderNames.byProject.get(project.id) ?? project.name
           const folderClash = folderNames.duplicated.has(folderName)
           const issues = preflightIssues[project.id] ?? []
@@ -258,18 +291,7 @@ export function BuildPicker({
                   <span className="build-picker__variant tabular" title={onlyVariant.name}>
                     {onlyVariant.name}
                   </span>
-                  <Badge
-                    variant={folderClash ? 'warning' : 'muted'}
-                    title={
-                      folderClash
-                        ? `有多个项目都用「${folderName}」这个归档名，产物会混在同一个目录里`
-                        : outputRoot
-                          ? `产物会归档到 ${outputRoot}\\${folderName}`
-                          : `产物会归档到「${folderName}」文件夹`
-                    }
-                  >
-                    {folderClash ? `归档名冲突：${folderName}` : `归档：${folderName}`}
-                  </Badge>
+                  {renderArchive(project, folderName, folderClash)}
                   {onlyOccupied ? (
                     <Badge variant="info" title="这个变体已经在队列里，等它跑完才能再入队">
                       队列中
@@ -304,7 +326,7 @@ export function BuildPicker({
                     队列中
                   </Badge>
                 ) : null}
-                {badgeVisibility.flavor && variant.flavor ? (
+                {badgeVisibility.flavor && !groupedByFlavor && variant.flavor ? (
                   <Badge variant="muted">{variant.flavor}</Badge>
                 ) : null}
                 {badgeVisibility.buildType ? (
@@ -337,23 +359,11 @@ export function BuildPicker({
                     <ChevronDown size={14} aria-hidden="true" />
                   )}
                 </Button>
-                <span className="summary__group-name">{project.name}</span>
-                <span className="summary__group-path tabular" title={project.path}>
-                  {project.path}
+                <span className="summary__group-name" title={project.path}>
+                  {project.name}
                 </span>
                 {/* 别名决定归档目录：勾选时就得看见，而不是等出包后去抽屉里查 */}
-                <Badge
-                  variant={folderClash ? 'warning' : 'muted'}
-                  title={
-                    folderClash
-                      ? `有多个项目都用「${folderName}」这个归档名，产物会混在同一个目录里`
-                      : outputRoot
-                        ? `产物会归档到 ${outputRoot}\\${folderName}`
-                        : `产物会归档到「${folderName}」文件夹`
-                  }
-                >
-                  {folderClash ? `归档名冲突：${folderName}` : `归档：${folderName}`}
-                </Badge>
+                {renderArchive(project, folderName, folderClash)}
                 {queuedCount > 0 ? (
                   <Badge variant="info" title="这些变体已经在队列里，本次不会重复入队">
                     队列中 {queuedCount}
@@ -366,11 +376,12 @@ export function BuildPicker({
                   <Button
                     variant="ghost"
                     disabled={projectBusy || visible.length - queuedCount === 0}
+                    title="全选本项目的变体"
                     onClick={() => {
                       selectAllOf(project)
                     }}
                   >
-                    全选本项目（{visible.length - queuedCount} 个变体）
+                    全选
                   </Button>
                   <Button
                     variant="ghost"
@@ -402,13 +413,14 @@ export function BuildPicker({
               {/* 预检只提示不拦：用户可能就想先把队排上，边修环境边等 */}
               {issues.length > 0 ? (
                 <p className="build-picker__preflight" role="status" aria-live="polite">
-                  入队前检查：{issues.join('；')}
+                  <TriangleAlert size={13} aria-hidden="true" />
+                  {issues.join('；')}
                 </p>
               ) : null}
 
               {isCollapsed ? null : project.variants.length === 0 ? (
                 <p className="build-picker__hint">
-                  没解析出变体。点右侧「用 Gradle 解析」跑一遍真实配置，或者先在项目详情里刷新变体。
+                  未解析出变体
                   <Button
                     variant="ghost"
                     className="build-picker__inline-action"
@@ -418,7 +430,7 @@ export function BuildPicker({
                     }}
                   >
                     <TerminalSquare size={14} aria-hidden="true" />
-                    {projectBusy ? 'Gradle 解析中…' : '用 Gradle 解析（较慢）'}
+                    {projectBusy ? '解析中…' : 'Gradle 解析'}
                   </Button>
                 </p>
               ) : (
@@ -441,18 +453,18 @@ export function BuildPicker({
                             <span className="build-picker__flavor-name">
                               {group.flavor === '' ? '（无渠道）' : group.flavor}
                             </span>
-                            <span className="tabular build-picker__flavor-count">
-                              {group.variants.length} 个变体
-                            </span>
                             <Button
                               variant="ghost"
-                              className="build-picker__inline-action"
+                              size="icon"
+                              className="build-picker__inline-action build-picker__inline-action--icon"
+                              aria-label={`只选 ${group.flavor === '' ? '无渠道' : group.flavor} 渠道`}
+                              title="只选本渠道"
                               disabled={projectBusy}
                               onClick={() => {
                                 onlyFlavorOf(project, group.flavor)
                               }}
                             >
-                              只选本渠道
+                              <CheckCheck size={14} aria-hidden="true" />
                             </Button>
                           </div>
                           <ul className="build-picker__rows">{group.variants.map(renderRow)}</ul>

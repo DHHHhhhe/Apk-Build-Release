@@ -1,18 +1,5 @@
 /* 环境自检卡片。状态徽章的样式在 badge.css（跨组件共用） */
 
-/* 探测范围独占下一行，长路径不参与标题与操作按钮的宽度分配 */
-.env-card__scope {
-  order: 1;
-  flex: 0 0 100%;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 12px;
-  color: var(--muted-foreground);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .env-card {
   display: flex;
   flex-direction: column;
@@ -56,9 +43,11 @@
 
 .env-card__refresh {
   flex-shrink: 0;
-  min-width: 108px;
   margin-left: auto;
-  white-space: nowrap;
+}
+
+.env-card__refresh .spin {
+  animation: spin 1s linear infinite;
 }
 
 .env-card__list {

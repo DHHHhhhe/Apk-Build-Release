@@ -449,7 +449,7 @@ export function ProjectList({
   return (
     <div className="project-list">
       {projects.length === 0 ? (
-        <p className="project-list__empty">还没有项目，点顶栏左上的「添加项目」选择项目目录</p>
+        <p className="project-list__empty">还没有项目</p>
       ) : (
         <ul className="project-list__items" ref={listRef}>
           {ordered.map((project, index) => {
@@ -563,46 +563,38 @@ export function ProjectList({
                     <span className="project-list__name" title={project.name}>
                       {project.name}
                     </span>
-                    <span className="project-list__meta">
-                      {/*
-                       * 归档名单独一行：它自带「归档」前缀，和「1 个变体 / 已选 1」排在一起时
-                       * 会被读成一串标签，扫列表时看不出哪个是文件夹名。
-                       */}
-                      {project.alias ? (
-                        <span className="project-list__meta-line">
-                          <Badge variant="muted" title={'产物会归档到「' + project.alias + '」文件夹'}>
-                            归档 {project.alias}
-                          </Badge>
+                    {(() => {
+                      /*
+                       * 侧栏只保留有信息量的徽章：队列中、多变体的已选比例、解析受限。
+                       * 单变体项目的「已选 / 未选」与主列勾选框同义，不再重复一遍。
+                       */
+                      const visibleCount = filterVariantsForPackaging(project.variants).length
+                      const status = projectStatusBadge({
+                        variantCount: visibleCount,
+                        selectedCount: project.selectedVariants.length,
+                        inQueue
+                      })
+                      const limited = project.limitations.length > 0 && visibleCount === 0
+                      if (status === null && !limited) {
+                        return null
+                      }
+                      return (
+                        <span className="project-list__meta">
+                          <span className="project-list__meta-line">
+                            {status !== null ? (
+                              <Badge variant={status.tone} className="tabular">
+                                {status.label}
+                              </Badge>
+                            ) : null}
+                            {limited ? (
+                              <Badge variant="warning" title={project.limitations.join('；')}>
+                                解析受限
+                              </Badge>
+                            ) : null}
+                          </span>
                         </span>
-                      ) : null}
-                      <span className="project-list__meta-line">
-                        {/*
-                         * 一个状态徽章就够：单变体项目以前恒显示「1 个变体」+「已选 1」，
-                         * 前者永远等于 1、后者与勾选同义，加起来信息量为零。
-                         * 多变体才显示比例（已选 n/m）—— 那里比例本身是信息。
-                         */}
-                        {(() => {
-                          const status = projectStatusBadge({
-                            variantCount: filterVariantsForPackaging(project.variants).length,
-                            selectedCount: project.selectedVariants.length,
-                            inQueue
-                          })
-                          return (
-                            <Badge variant={status.tone} className="tabular">
-                              {status.label}
-                            </Badge>
-                          )
-                        })()}
-                        {/* 解析受限只在**没解析出变体**时才提示：已经拿到变体了还挂着这个标签，
-                            会让人以为当前这些变体是残缺的，而实际上能构建的就是这些 */}
-                        {project.limitations.length > 0 &&
-                        filterVariantsForPackaging(project.variants).length === 0 ? (
-                          <Badge variant="warning" title={project.limitations.join('；')}>
-                            解析受限
-                          </Badge>
-                        ) : null}
-                      </span>
-                    </span>
+                      )
+                    })()}
                   </button>
 
                   <Button

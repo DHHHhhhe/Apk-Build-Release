@@ -92,11 +92,6 @@
     row-gap: 4px;
   }
 
-  /* 窄列里路径最不关键（抽屉与悬停 title 都有），藏掉它，徽章才不会被挤到第二行 */
-  .build-picker__group-head .summary__group-path {
-    display: none;
-  }
-
   .build-picker__group-actions {
     flex: 1 0 100%;
     margin-left: 0;
@@ -128,6 +123,11 @@
 .build-picker__group-actions .btn-ghost:hover:not(:disabled),
 .build-picker__inline-action:hover:not(:disabled) {
   color: var(--foreground);
+}
+
+/* 归档目录徽章：文件夹图标 + 名字，重名时整枚转警告色 */
+.build-picker__archive {
+  gap: 4px;
 }
 
 .build-picker__rows {
@@ -244,6 +244,15 @@
   color: var(--warning);
   font-size: 12px;
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--warning) 60%, transparent);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.6;
+}
+
+.build-picker__preflight svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
 }
 
 /* ── 按渠道（flavor）分组 ──
@@ -271,6 +280,7 @@
 .build-picker__flavor-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -280,18 +290,19 @@
   font-weight: 500;
 }
 
-.build-picker__flavor-count {
-  font-size: 12px;
-  color: var(--muted-foreground);
-  margin-right: auto;
-}
-
 .build-picker__inline-action {
   height: 24px;
   font-size: 12px;
   padding: 0 8px;
   color: var(--muted-foreground);
   font-weight: 400;
+}
+
+/* 图标型快捷操作：只占一个图标位，含义交给 title 与 aria-label */
+.build-picker__inline-action--icon {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
 }
 
 .build-picker__foot {

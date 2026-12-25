@@ -39,7 +39,7 @@ const RUN_DETAIL_LIMIT = 8
 function concurrencyOptions(): Array<{ value: number; label: string }> {
   const options: Array<{ value: number; label: string }> = []
   for (let value = QUEUE_CONCURRENCY.MIN; value <= QUEUE_CONCURRENCY.MAX; value += 1) {
-    options.push({ value, label: value === QUEUE_CONCURRENCY.MIN ? `${value}（最稳）` : String(value) })
+    options.push({ value, label: String(value) })
   }
   return options
 }
@@ -545,7 +545,7 @@ export function QueuePanel({
           <ul className="queue-list__hints">
             {failedRuns.map((run) => (
               <li key={`${run.variant}-fail`} className="queue-list__hint">
-                {run.variant} 失败：{run.failureHint ?? '没有拿到具体原因，打开日志看看'}
+                {run.variant} 失败：{run.failureHint ?? '原因未知'}
               </li>
             ))}
           </ul>
@@ -564,8 +564,7 @@ export function QueuePanel({
          */}
         {summary !== undefined && summary.scopeSize > summary.rerunSize ? (
           <p className="queue-list__attempt-note">
-            本次只补跑了 {summary.rerunSize} 个变体，另外 {summary.scopeSize - summary.rerunSize}{' '}
-            个在上一次已经完成
+            仅补跑 {summary.rerunSize} 个，其余 {summary.scopeSize - summary.rerunSize} 个上次已完成
           </p>
         ) : null}
 
@@ -723,7 +722,6 @@ export function QueuePanel({
                   >
                     清空全部（{items.length} 条）
                   </button>
-                  <p className="queue-menu__hint">构建记录一并删除，产物文件与耗时统计不动</p>
                 </div>
               ) : null}
             </span>
@@ -776,22 +774,19 @@ export function QueuePanel({
         {paused ? (
           <p className="queue-panel__paused" role="status" aria-live="polite">
             {pending.length > 0
-              ? `上次退出时有 ${pending.length} 项没跑完，队列先停着没自动开跑。`
-              : '队列停在暂停态，没有自动开跑。'}
+              ? `上次有 ${pending.length} 项未完成`
+              : '队列已暂停'}
             <Button variant="outline" onClick={onResume}>
-              继续上次队列
+              继续构建
             </Button>
           </p>
         ) : null}
 
         {items.length === 0 ? (
-          <p className="queue-panel__empty">
-            队列是空的。选好变体后点顶栏右上的「构建勾选项」；打开某个项目的抽屉时，顶栏还会出现「构建
-            &lt;项目名&gt;」。
-          </p>
+          <p className="queue-panel__empty">队列为空</p>
         ) : visibleCurrent.length === 0 ? (
           <p className="queue-panel__empty">
-            当前没有{stateFilter === 'running' ? '正在构建' : '排队中'}的项。
+            没有{stateFilter === 'running' ? '正在构建' : '排队中'}的项
             <Button
               variant="ghost"
               onClick={() => {
@@ -857,7 +852,7 @@ export function QueuePanel({
 
         {items.length >= QUEUE_LIST_LIMIT ? (
           <p className="queue-list__more tabular">
-            只显示最近 {QUEUE_LIST_LIMIT} 条，更早的可以「清空记录」→「清空已结束的」后再入队
+            仅显示最近 {QUEUE_LIST_LIMIT} 条
           </p>
         ) : null}
       </div>

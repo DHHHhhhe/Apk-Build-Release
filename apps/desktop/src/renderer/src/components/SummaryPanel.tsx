@@ -112,7 +112,6 @@ export function SummaryPanel(): React.JSX.Element {
   return (
     <div className="summary">
       <header className="summary__head">
-        <span className="summary__scope-label">看的范围</span>
           <div className="summary__scope" role="group" aria-label="汇总范围">
             <button
               type="button"
@@ -242,7 +241,7 @@ export function SummaryPanel(): React.JSX.Element {
 
         {totals && totals.unsignedCount > 0 ? (
           <p className="summary__notice">
-            有 {totals.unsignedCount} 个产物未签名或签名无效，不能直接安装 —— 工具只标注，不代签。
+            {totals.unsignedCount} 个产物未签名或签名无效
           </p>
         ) : null}
 
@@ -250,14 +249,12 @@ export function SummaryPanel(): React.JSX.Element {
           <p className="summary__empty">读取中…</p>
         ) : summary && summary.groups.length === 0 ? (
           <p className="summary__empty">
-            {scope === 'latest'
-              ? '还没有跑完的构建。跑一批之后这里会汇总出这一批的产物。'
-              : '还没有任何构建记录。'}
+            {scope === 'latest' ? '还没有已完成的构建' : '还没有构建记录'}
           </p>
         ) : null}
 
         {summary && summary.groups.length > 0 && visibleGroups.length === 0 ? (
-          <p className="summary__empty">没有匹配的产物。换个关键字，或把状态改回「全部状态」。</p>
+          <p className="summary__empty">没有匹配的产物</p>
         ) : null}
 
         {visibleGroups.map((group) => (
@@ -334,4 +331,3 @@ export function SummaryPanel(): React.JSX.Element {
     </div>
   )
 }
-

@@ -34,8 +34,8 @@ export function isPackagingFallback<T extends { buildType: string }>(variants: T
   return variants.length > 0 && !variants.some((variant) => isReleaseBuildType(variant.buildType))
 }
 
-/** 回退时列表上方那句说明；三处列表（勾选表 / 项目详情 / 侧栏计数）共用同一份措辞 */
-export const PACKAGING_FALLBACK_NOTE = '这个项目没有 release 变体，下面列的是全部变体（debug 包不能上架）'
+/** 回退时列表上方那句说明；勾选表与项目详情共用同一份措辞（后果由逐行的「不能上架」徽章表达） */
+export const PACKAGING_FALLBACK_NOTE = '无 release 变体，已列出全部变体'
 
 /**
  * 勾了变体、但一个都出不了包时的说明（例如旧版本留下的 debug 勾选）。

@@ -49,12 +49,12 @@ function hintClass(run: BuildRun): string {
  */
 function emptyLogText(run: BuildRun): string {
   if (run.state === 'running') {
-    return '（还在跑，暂时没有输出）'
+    return '（等待输出）'
   }
   if (run.logPath) {
-    return '（本会话没有收到这一条的输出，完整日志在日志文件里）'
+    return '（本会话无输出，完整日志见日志文件）'
   }
-  return '（这一条没有输出）'
+  return '（无输出）'
 }
 
 export function BuildPanel({
@@ -192,7 +192,7 @@ export function BuildPanel({
         </header>
 
         {runs.length === 0 ? (
-          <p className="build-panel__empty">还没有构建记录。选好变体后点右上角「加入队列并构建」。</p>
+          <p className="build-panel__empty">还没有构建记录</p>
         ) : (
           <ul className="run-list">
             {runs.map((run) => (
@@ -292,7 +292,7 @@ export function BuildPanel({
                 <input
                   className="input build-panel__log-input"
                   value={keyword}
-                  placeholder="过滤关键字"
+                  placeholder="过滤日志"
                   onChange={(event) => {
                     setKeyword(event.target.value)
                   }}
